@@ -1,0 +1,51 @@
+Auragonda Ramesh | Website delivery setup
+
+Opening index.html directly gives a preview with manual drafts, not automatic delivery.
+For automatic sending, host index.html and server.mjs together on a Node.js 24
+web service with HTTPS. There are no npm dependencies. Do not serve the
+directory with a static web server.
+
+1. At https://resend.com/domains verify a sending domain you control. Create
+   a sending-only API key. The destination is advocate4society@gmail.com;
+   a Gmail password is not needed.
+
+2. In Meta's WhatsApp Business Platform, register a separate Cloud API sender
+   (not 919989735926), obtain its phone number ID and a server token with
+   whatsapp_business_messaging permission. Confirm the recipient has opted
+   in to these alerts. In WhatsApp Manager have this positional template
+   approved in English (US), named website_callback, body only:
+
+   A website visitor requested a callback. Name: {{1}}. Mobile: {{2}}.
+   Message: {{3}}. Please follow up directly.
+
+   Supply fictional examples for the three fields when submitting for approval.
+   Check billing, template eligibility and account limits before publishing.
+   https://developers.facebook.com/docs/whatsapp/cloud-api/
+
+3. Set these variables in the hosting service's private environment settings:
+
+   RESEND_API_KEY    Resend sending key
+   EMAIL_FROM        A verified sender such as enquiries@your-domain.in
+   WA_TOKEN          Meta access token
+   WA_PHONE_ID       Sender's numeric phone number ID, not the phone number
+   WA_VERSION        Supported Graph API version including v, e.g. v23.0
+   HOST              0.0.0.0 for a hosted service behind HTTPS
+   PORT              Normally provided by the host; default 3000
+
+   Never put keys in index.html, chat, public files or the download archive.
+   Start command: node server.mjs
+   For local preview with Node 24, run node .\server.mjs in PowerShell
+   and open http://127.0.0.1:3000 with HOST unset.
+
+4. Check the hosted page says "Send enquiry". "Prepare message" means the
+   service is missing settings or the static file was opened. After configuring
+   both channels, submit one consented test with fictional content and confirm
+   receipt in both inboxes. A provider acceptance is not a delivery receipt.
+   For a partial result, check provider dashboards before retrying to avoid
+   duplicates. The server does not queue retries or save enquiry contents.
+
+5. Before going public, confirm practice areas and privacy wording. Resend and
+   Meta process the submitted data. Review provider retention and restrict
+   inbox access. Configure rate limiting at the hosting edge per visitor.
+   The server also limits each socket IP to five submissions per ten minutes
+   per process; proxies can share one IP. Adjust for your hosting topology.
